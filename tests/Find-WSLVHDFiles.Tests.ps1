@@ -9,7 +9,7 @@ BeforeAll {
 Describe 'Find-WSLVHDFiles path detection' {
     BeforeEach {
         $script:LastVHDSearchLocations = @()
-        $script:LastDockerSearchResults = @()
+        $script:LastDockerSearchResults = New-Object System.Collections.ArrayList
     }
 
     Context 'Standard WSL paths' {
@@ -74,6 +74,39 @@ Describe 'Find-WSLVHDFiles path detection' {
             $results[0].DockerLabel | Should -Be 'Docker Desktop unified disk image'
             $results[0].SizeGB | Should -Be 3
             ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'Detected' }).Count | Should -Be 1
+        }
+
+It 'Accumulates results from multiple Docker targets without failing (issue #8)' {
+            $detectedVhdx = 'C:\MockAppData\Local\Docker\wsl\disk\ext4.vhdx'
+            $missingVhdx = 'C:\MockAppData\Local\Docker\wsl\distro\ext4.vhdx'
+            $targets = @(
+                [PSCustomObject]@{
+                    Path = $detectedVhdx
+                    Label = 'Docker Desktop unified disk image'
+                    Layout = 'disk\ext4.vhdx'
+                    IsCustomRoot = $false
+                },
+                [PSCustomObject]@{
+                    Path = $missingVhdx
+                    Label = 'Legacy docker-desktop engine store'
+                    Layout = 'distro\ext4.vhdx'
+                    IsCustomRoot = $false
+                }
+            )
+
+            Register-MockFileSystem -Files @{
+                $detectedVhdx = New-MockVhdxItem -FullName $detectedVhdx
+            } -Directories @{
+                'C:\MockAppData\Local\Docker\wsl\disk' = New-MockDirectoryItem -FullName 'C:\MockAppData\Local\Docker\wsl\disk'
+                'C:\MockAppData\Local\Docker\wsl' = New-MockDirectoryItem -FullName 'C:\MockAppData\Local\Docker\wsl'
+            }
+
+            $results = Find-WSLVHDFiles -SkipRegistrySearch -SearchPaths @() -DockerSearchTargets $targets -LocalAppDataRoot 'C:\MockAppData\Local'
+
+            $results.Count | Should -Be 1
+            $script:LastDockerSearchResults.Count | Should -Be 2
+            ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'Detected' }).Count | Should -Be 1
+            ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'MissingLayout' }).Count | Should -Be 1
         }
 
         It 'Detects legacy docker_data.vhdx from Docker Desktop targets' {
