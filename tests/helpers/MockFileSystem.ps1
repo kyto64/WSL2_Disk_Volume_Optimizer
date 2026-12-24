@@ -58,6 +58,10 @@ function Register-MockFileSystem {
         [hashtable]$RegistryEntries = @{}
     )
 
+    $script:MockFiles = $Files
+    $script:MockDirectories = $Directories
+    $script:MockRegistryEntries = $RegistryEntries
+
     Mock Test-Path {
         param($LiteralPath, $Path)
 
@@ -66,19 +70,19 @@ function Register-MockFileSystem {
             return $false
         }
 
-        return $Directories.ContainsKey($targetPath) -or $Files.ContainsKey($targetPath)
+        return $script:MockDirectories.ContainsKey($targetPath) -or $script:MockFiles.ContainsKey($targetPath)
     }
 
     Mock Get-Item {
         param($LiteralPath, $Path)
 
         $targetPath = if ($LiteralPath) { $LiteralPath } else { $Path }
-        if ($Files.ContainsKey($targetPath)) {
-            return $Files[$targetPath]
+        if ($script:MockFiles.ContainsKey($targetPath)) {
+            return $script:MockFiles[$targetPath]
         }
 
-        if ($Directories.ContainsKey($targetPath)) {
-            return $Directories[$targetPath]
+        if ($script:MockDirectories.ContainsKey($targetPath)) {
+            return $script:MockDirectories[$targetPath]
         }
 
         throw "Item not found: $targetPath"
@@ -95,14 +99,14 @@ function Register-MockFileSystem {
 
         $targetPath = if ($LiteralPath) { $LiteralPath } else { $Path }
 
-        if ($RegistryEntries.ContainsKey($targetPath)) {
-            return @($RegistryEntries[$targetPath])
+        if ($script:MockRegistryEntries.ContainsKey($targetPath)) {
+            return @($script:MockRegistryEntries[$targetPath])
         }
 
         $results = New-Object System.Collections.ArrayList
 
-        foreach ($filePath in $Files.Keys) {
-            $file = $Files[$filePath]
+        foreach ($filePath in $script:MockFiles.Keys) {
+            $file = $script:MockFiles[$filePath]
             $isDirectChild = (Split-Path -Path $filePath -Parent) -eq $targetPath
             $isUnderPath = $Recurse -and $filePath.StartsWith("$targetPath\", [System.StringComparison]::OrdinalIgnoreCase)
 
@@ -123,7 +127,7 @@ function Register-MockFileSystem {
     Mock Get-ItemProperty {
         param($Path, $ErrorAction)
 
-        foreach ($entryList in $RegistryEntries.Values) {
+        foreach ($entryList in $script:MockRegistryEntries.Values) {
             foreach ($entry in $entryList) {
                 if ($entry.PSPath -eq $Path) {
                     return [PSCustomObject]@{
