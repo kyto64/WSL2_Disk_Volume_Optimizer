@@ -73,7 +73,7 @@ Describe 'Find-WSLVHDFiles path detection' {
             $results[0].Source | Should -Be 'Docker Desktop'
             $results[0].DockerLabel | Should -Be 'Docker Desktop unified disk image'
             $results[0].SizeGB | Should -Be 3
-            ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'Detected' }).Count | Should -Be 1
+            @($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'Detected' }).Count | Should -Be 1
         }
 
 It 'Accumulates results from multiple Docker targets without failing (issue #8)' {
@@ -105,8 +105,8 @@ It 'Accumulates results from multiple Docker targets without failing (issue #8)'
 
             $results.Count | Should -Be 1
             $script:LastDockerSearchResults.Count | Should -Be 2
-            ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'Detected' }).Count | Should -Be 1
-            ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'MissingLayout' }).Count | Should -Be 1
+            @($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'Detected' }).Count | Should -Be 1
+            @($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'MissingLayout' }).Count | Should -Be 1
         }
 
         It 'Detects legacy docker_data.vhdx from Docker Desktop targets' {
@@ -149,7 +149,7 @@ It 'Accumulates results from multiple Docker targets without failing (issue #8)'
             $results = Find-WSLVHDFiles -SkipRegistrySearch -SearchPaths @() -DockerSearchTargets @($dockerTarget) -LocalAppDataRoot 'C:\MockAppData\Local'
 
             $results.Count | Should -Be 0
-            ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'NotFound' -and $_.Path -eq $missingDockerVhdx }).Count | Should -Be 1
+            @($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'NotFound' -and $_.Path -eq $missingDockerVhdx }).Count | Should -Be 1
         }
 
         It 'Skips unsupported Docker layouts when the parent directory is absent' {
@@ -168,7 +168,7 @@ It 'Accumulates results from multiple Docker targets without failing (issue #8)'
             $results = Find-WSLVHDFiles -SkipRegistrySearch -SearchPaths @() -DockerSearchTargets @($dockerTarget) -LocalAppDataRoot 'C:\MockAppData\Local'
 
             $results.Count | Should -Be 0
-            ($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'MissingLayout' -and $_.Path -eq $missingLayoutVhdx }).Count | Should -Be 1
+            @($script:LastDockerSearchResults | Where-Object { $_.Status -eq 'MissingLayout' -and $_.Path -eq $missingLayoutVhdx }).Count | Should -Be 1
         }
 
         It 'Detects Docker VHDX files inside a custom Docker Desktop storage root' {
