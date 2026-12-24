@@ -8,10 +8,6 @@ This roadmap captures planned improvements for making WSL2 Disk Volume Optimizer
 
 Package the core logic as a PowerShell module (`.psm1`) with public functions for discovery, safety checks, and compaction. This would make the tool easier to install, test, and reuse.
 
-### CI Validation
-
-Add GitHub Actions for static validation. Initial checks should include PowerShell syntax validation and PSScriptAnalyzer.
-
 ### Tests
 
 Add Pester tests for administrator checks, fallback selection, and logging behavior. Path detection tests now cover mocked standard WSL, Docker Desktop, registry, and custom/unsupported inputs.
@@ -39,6 +35,11 @@ A small GUI or terminal UI could make safety checks and result reporting clearer
 Add structured output for automation, including detected files, before/after sizes, selected compaction method, and per-file status.
 
 ## Completed
+
+### CI Validation
+
+Added GitHub Actions validation on pushes to `main` and pull requests: PowerShell syntax validation, PSScriptAnalyzer (Error severity), and the Pester suite on PowerShell 7 and Windows PowerShell 5.1.
+
 
 ### Dry-run Mode
 

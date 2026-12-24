@@ -12,12 +12,22 @@ Recommended environment:
 - Visual Studio Code with the PowerShell extension
 - Optional: PSScriptAnalyzer and Pester
 
-Install optional PowerShell tooling:
+Install optional PowerShell tooling (also required to reproduce CI locally):
 
 ```powershell
 Install-Module Pester -MinimumVersion 5.0.0 -Scope CurrentUser
 Install-Module PSScriptAnalyzer -Scope CurrentUser
 ```
+
+## Continuous Integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests. It performs:
+
+- PowerShell syntax validation of `Optimize-WSL2Disk.ps1`
+- PSScriptAnalyzer at `Error` severity (`PSAvoidUsingWriteHost` is excluded because the tool is an interactive console script that writes status output with `Write-Host` by design)
+- The Pester test suite under `tests\`, on both PowerShell 7 (`pwsh`) and Windows PowerShell 5.1
+
+Run the same checks locally before opening a pull request, using the commands in [Local Validation](#local-validation).
 
 ## Local Validation
 
