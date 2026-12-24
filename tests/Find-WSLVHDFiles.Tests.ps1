@@ -256,7 +256,8 @@ It 'Accumulates results from multiple Docker targets without failing (issue #8)'
 
         It 'Detects ext4.vhdx files inside an explicit directory path' {
             $customRoot = 'E:\CustomWSL'
-            $customVhdx = Join-Path $customRoot 'ext4.vhdx'
+            # Join-Path would require a real E: drive; build the mock path as a string.
+            $customVhdx = "$customRoot\ext4.vhdx"
 
             Register-MockFileSystem -Files @{
                 $customVhdx = New-MockVhdxItem -FullName $customVhdx
