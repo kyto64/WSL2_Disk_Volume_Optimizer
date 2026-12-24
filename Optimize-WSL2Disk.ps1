@@ -128,7 +128,7 @@ function Invoke-WSLDockerSystemPrune {
 
 # Search locations are kept for diagnostics when no VHDX files are found.
 $script:LastVHDSearchLocations = @()
-$script:LastDockerSearchResults = @()
+$script:LastDockerSearchResults = New-Object System.Collections.ArrayList
 
 function Get-DockerDesktopCustomStorageRoots {
     param(
@@ -280,7 +280,7 @@ function Find-WSLVHDFiles {
     $vhdFiles = New-Object System.Collections.ArrayList
     $seenPaths = @{}
     $script:LastVHDSearchLocations = @()
-    $script:LastDockerSearchResults = @()
+    $script:LastDockerSearchResults = New-Object System.Collections.ArrayList
 
     function Add-SearchLocation {
         param([string]$Path, [string]$Source)
