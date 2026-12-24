@@ -500,7 +500,7 @@ function Find-WSLVHDFiles {
         Search-DockerDesktopVHDFiles -Targets $DockerSearchTargets
     }
 
-    return @($vhdFiles)
+    return ,@($vhdFiles)
 }
 
 # VHD optimization using Optimize-VHD
